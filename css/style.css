@@ -412,13 +412,45 @@ footer {
 .social-links a:hover svg {
   fill: var(--accent);
 }
-footer .checkered {
-  display: inline-block;
-  margin-bottom: 0.5rem;
-  background: repeating-conic-gradient(#f0f0f0 0% 25%, #000000 0% 50%) 0 0 / 14px 14px;
-  width: 84px;
-  height: 14px;
-  border-radius: 2px;
+footer .footer-logo {
+  display: block;
+  margin: 0 auto 0.7rem;
+  width: min(190px, 55%);
+  height: auto;
+}
+.footer-links {
+  margin: 0 0 0.6rem;
+}
+.footer-links a {
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+}
+.footer-links a:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+.asset-thumb {
+  display: block;
+  width: 140px;
+  max-width: 100%;
+  height: auto;
+  background: var(--gloss-deep);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.6rem;
+  margin-bottom: 0.6rem;
+}
+.media-grid .card {
+  display: flex;
+  flex-direction: column;
+}
+.media-grid .card p {
+  margin-bottom: 0.6rem;
+}
+.media-grid .card .btn {
+  margin-top: auto;
+  align-self: flex-start;
 }
 /* ---------- records: series tabs ---------- */
 .series-tabs {
