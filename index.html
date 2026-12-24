@@ -71,9 +71,15 @@
 
     <h2 class="section-title">Next Race</h2>
     <div class="card">
-      <h3>Clash at Daytona</h3>
-      <div class="meta">Wednesday, February 10, 2027 &middot; Practice 8:00 PM ET &middot; Green flag 8:30 PM ET</div>
-      <p>The season opener is back at Daytona International Speedway. NASCAR Next Gen car, full field, exhibition status. Points begin with the Daytona 500 the following week.</p>
+      <h3 id="cd-name">Next Race</h3>
+      <div class="meta" id="cd-meta">Loading the next race from the schedule...</div>
+      <div class="countdown-grid" id="cd-grid" hidden>
+        <div class="cd-box"><span class="cd-num" id="cd-d">--</span><span class="cd-label">Days</span></div>
+        <div class="cd-box"><span class="cd-num" id="cd-h">--</span><span class="cd-label">Hours</span></div>
+        <div class="cd-box"><span class="cd-num" id="cd-m">--</span><span class="cd-label">Minutes</span></div>
+        <div class="cd-box"><span class="cd-num" id="cd-s">--</span><span class="cd-label">Seconds</span></div>
+      </div>
+      <p style="margin-top:0.8rem;"><a href="/schedule/">Full schedule &rarr;</a></p>
     </div>
   </main>
 
@@ -87,6 +93,69 @@
     </div>    <p class="footer-links"><a href="/media/">Media &amp; Downloads</a></p>
     <p>&copy; 2026 Coast to Coast Racing Leagues &middot; <a href="https://racingctc.com">racingctc.com</a></p>
   </footer>
+  <script>
+    (function () {
+      var MONTHS = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
+      var MONTH_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      var WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      function etOffset(ms) {
+        var d = new Date(ms);
+        var parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour12: false, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(d);
+        var map = {};
+        for (var i = 0; i < parts.length; i++) { map[parts[i].type] = parts[i].value; }
+        var asUtc = Date.UTC(+map.year, +map.month - 1, +map.day, +map.hour % 24, +map.minute, +map.second);
+        return asUtc - d.getTime();
+      }
+      function parseRow(line) {
+        var cells = line.match(/<td>([\s\S]*?)<\/td>/g);
+        if (!cells || cells.length < 8) return null;
+        var vals = cells.map(function (c) { return c.slice(4, -5); });
+        var dateM = vals[1].match(/^([A-Za-z]{3})\s+(\d{1,2}),\s*(\d{4})$/);
+        if (!dateM || MONTHS[dateM[1]] === undefined) return null;
+        // Green flag is a fixed 8:30 PM ET every race week; the schedule's Time of Day column is in-sim time, so it is ignored here.
+        var guess = Date.UTC(+dateM[3], MONTHS[dateM[1]], +dateM[2], 20, 30);
+        return { name: vals[2].split('<')[0].trim(), utc: guess - etOffset(guess) };
+      }
+      var races = [];
+      function load() {
+        return fetch('/schedule/').then(function (r) { return r.text(); }).then(function (html) {
+          races = html.split('\n').map(parseRow).filter(Boolean).sort(function (a, b) { return a.utc - b.utc; });
+        });
+      }
+      var nameEl = document.getElementById('cd-name');
+      var metaEl = document.getElementById('cd-meta');
+      var gridEl = document.getElementById('cd-grid');
+      var dEl = document.getElementById('cd-d'), hEl = document.getElementById('cd-h'), mEl = document.getElementById('cd-m'), sEl = document.getElementById('cd-s');
+      function pad(n) { return n < 10 ? '0' + n : '' + n; }
+      function tick() {
+        var now = Date.now();
+        while (races.length && races[0].utc <= now) { races.shift(); }
+        if (!races.length) {
+          nameEl.textContent = 'Season Complete';
+          metaEl.textContent = 'The 2027 season has wrapped. Next season TBA.';
+          gridEl.hidden = true;
+          return;
+        }
+        var next = races[0];
+        var dt = new Date(next.utc);
+        var off = etOffset(next.utc);
+        var local = new Date(next.utc + off);
+        nameEl.textContent = next.name;
+        metaEl.textContent = WEEKDAYS[local.getUTCDay()] + ', ' + MONTH_LONG[local.getUTCMonth()] + ' ' + local.getUTCDate() + ', ' + local.getUTCFullYear() + ' · Green flag 8:30 PM ET';
+        var diff = next.utc - now;
+        var s = Math.floor(diff / 1000);
+        dEl.textContent = Math.floor(s / 86400);
+        hEl.textContent = pad(Math.floor(s / 3600) % 24);
+        mEl.textContent = pad(Math.floor(s / 60) % 60);
+        sEl.textContent = pad(s % 60);
+        gridEl.hidden = false;
+      }
+      load().then(tick).catch(function () {
+        metaEl.textContent = 'Could not load the schedule. See the full schedule page.';
+      });
+      setInterval(tick, 1000);
+    })();
+  </script>
 </body>
 </html>
 

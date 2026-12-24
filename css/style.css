@@ -652,3 +652,22 @@ footer .footer-logo {
 .rules-body table.split-cols td:nth-child(3) { padding-left: 1.4rem; border-left: 1px solid var(--line); }
 .rules-body img.license { display: block; width: min(115px, 100%); height: auto; margin: 0.4rem 0 0.9rem; border: 1px solid var(--line); border-radius: 6px; }
 @media (max-width: 900px) { .rules-layout { grid-template-columns: 1fr; } .rules-toc { position: static; max-height: none; } }
+
+/* Expandable race details (schedule) */
+.race-row { cursor: pointer; }
+.race-row td:first-child::before { content: "+"; color: var(--accent); font-weight: 700; margin-right: 0.4rem; }
+.race-row.open td:first-child::before { content: "\2212"; }
+.race-row:hover td { background: rgba(255, 255, 255, 0.04); }
+.detail-row { display: none; }
+.detail-row.open { display: table-row; }
+.detail-row > td { padding: 0; background: var(--bg-alt); }
+.race-detail { display: flex; flex-wrap: wrap; gap: 0.45rem 1.5rem; padding: 0.65rem 0.9rem; margin: 0.25rem 0 0.55rem; background: var(--gloss-deep); border: 1px solid var(--line); border-radius: 6px; font-size: 0.85rem; }
+.race-detail .det-label { color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.72rem; margin-right: 0.45rem; }
+.race-detail .check { color: var(--accent); font-weight: 700; }
+.race-detail .off { color: var(--muted); }
+
+/* Countdown (home) */
+.countdown-grid { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.9rem; }
+.cd-box { flex: 1 1 90px; min-width: 78px; padding: 0.7rem 0.5rem; text-align: center; background: var(--gloss-deep); border: 1px solid var(--line); border-radius: 6px; }
+.cd-num { display: block; font-size: 1.7rem; font-weight: 800; color: var(--accent); }
+.cd-label { display: block; margin-top: 0.15rem; font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
