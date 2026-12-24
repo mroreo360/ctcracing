@@ -177,6 +177,11 @@ nav a.active { color: var(--accent); border-bottom-color: var(--accent); }
   color: #17170a;
 }
 .btn-primary:hover { background: linear-gradient(180deg, #ffff8f 0%, #ffff2e 55%, #e6e600 100%); }
+.btn-light {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f1f1 55%, #d6d6d6 100%);
+  color: #101010;
+}
+.btn-light:hover { background: linear-gradient(180deg, #ffffff 0%, #ffffff 55%, #e4e4e4 100%); }
 .btn-ghost { border: 1px solid var(--line); color: var(--text); }
 .hero-actions {
   display: flex;
